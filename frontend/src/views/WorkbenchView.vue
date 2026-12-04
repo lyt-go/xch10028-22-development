@@ -76,6 +76,32 @@
       </div>
     </section>
 
+    <!-- 层位订正交接 (daily_journal) -->
+    <section v-if="meta.key === 'daily_journal' && journalHandovers.length" class="viz-section">
+      <h3>层位订正交接</h3>
+      <div v-for="item in journalHandovers" :key="item.日志号" class="handover-card">
+        <div class="ho-head">
+          <strong>{{ item.日志号 }}</strong>
+          <span>交接单 {{ item.handover['交接单号'] }}</span>
+          <span class="ho-status">{{ item.handover.status }}</span>
+        </div>
+        <p class="ho-line">
+          现场见证：{{ item.现场见证.已承认 ? '已承认' : item.现场见证.能否承认 ? '可承认（待交班）' : '见证不足两人' }}
+          （{{ item.现场见证.见证人 }}）
+        </p>
+        <p class="ho-line">
+          物证生效：{{ item.物证生效.获准 ? `已获准在 ${item.物证生效.生效层位} 归属下生效` : '未获准' }}
+          （{{ item.物证生效.遗物编号 }}）
+        </p>
+        <p class="ho-line">
+          待核证据：<span v-if="item.待核证据.length">{{ item.待核证据[0].材料 }}（{{ item.待核证据[0].核对人 }}核）</span><span v-else>无</span>
+        </p>
+        <p class="ho-line">
+          现账：<span v-for="(ledger, code) in item.现账" :key="code" class="ho-ledger">{{ code }} 已确认 {{ ledger.已确认件数 }} 件</span>
+        </p>
+      </div>
+    </section>
+
     <p class="status-legend">
       <span v-for="item in statusSummary" :key="item.status" class="legend-item">{{ item.status }}：{{ item.count }}</span>
     </p>
@@ -137,6 +163,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import {
   createEntry,
   downloadEntries,
+  fetchJournalHandover,
   fetchRestorationProgress,
   fetchStratumProfile,
   fetchTrenchGrid,
@@ -161,6 +188,7 @@ const createValues = ref<Record<string, string>>({})
 const trenchGrid = ref<any[]>([])
 const stratumProfile = ref<any[]>([])
 const restorationData = ref<any>()
+const journalHandovers = ref<any[]>([])
 
 const stats = computed(() => [
   { label: meta.metrics[0], value: total.value },
@@ -221,9 +249,18 @@ async function reload() {
     if (current !== requestNumber) return
     rows.value = payload.items
     total.value = payload.total
+    if (meta.key === 'daily_journal') void loadJournalHandovers()
   } catch (error) {
     if (current === requestNumber) errorMessage.value = error instanceof Error ? error.message : '业务列表读取失败'
   }
+}
+
+async function loadJournalHandovers() {
+  const targets = rows.value.filter((row) => row['日志编号'])
+  const results = await Promise.all(
+    targets.map((row) => fetchJournalHandover(Number(row.id)).catch(() => null)),
+  )
+  journalHandovers.value = results.filter((item) => item && item.ok && item.handover)
 }
 
 async function loadVizData() {
@@ -246,6 +283,7 @@ watch(() => props.moduleKey, () => {
   trenchGrid.value = []
   stratumProfile.value = []
   restorationData.value = undefined
+  journalHandovers.value = []
   void reload()
   void loadVizData()
 })
@@ -308,4 +346,12 @@ onMounted(() => {
 .ri-type { color: #888; min-width: 60px; }
 .ri-method { color: #555; flex: 1; }
 .ri-status { font-size: 11px; color: #1976d2; }
+
+/* Journal Handover */
+.handover-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 10px 14px; margin-bottom: 8px; }
+.ho-head { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
+.ho-head strong { font-size: 14px; color: #4e342e; }
+.ho-status { margin-left: auto; font-size: 12px; color: #1565c0; font-weight: 600; }
+.ho-line { margin: 2px 0; font-size: 12px; color: #555; }
+.ho-ledger { display: inline-block; margin-right: 14px; font-weight: 600; color: #333; }
 </style>

@@ -11,7 +11,7 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
-│   ├── src/data/modules.ts              18个业务模块配置
+│   ├── src/data/modules.ts              19个业务模块配置
 │   ├── src/api/              统一请求封装
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
@@ -62,7 +62,8 @@ npm run dev
 | 文物修复 | `restoration_record` | 修复档案 | 修复对象、病害类型、修复方法 |
 | 保存环境 | `conservation_env` | 环境记录 | 保存空间、温度读数、湿度读数 |
 | 陶器类型学 | `ceramic_typology` | 类型记录 | 器物编号、器型类型、纹饰描述 |
-| 发掘日志 | `daily_journal` | 日志档案 | 发掘日期、所属探方、工作内容 |
+| 发掘日志 | `daily_journal` | 日志档案 | 日志编号、发掘日期、所属探方、工作内容 |
+| 层位订正交接 | `stratum_correction` | 交接单 | 交接单号、遗物编号、原层位、新层位 |
 | 测绘记录 | `survey_mapping` | 测绘数据 | 测绘对象、测绘方法、控制点数量 |
 | 田野报告 | `field_report` | 报告档案 | 报告编号、所属遗址、报告章节 |
 | 学术论文 | `academic_paper` | 论文档案 | 论文标题、研究遗址、作者团队 |

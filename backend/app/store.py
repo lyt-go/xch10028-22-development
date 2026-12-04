@@ -52,6 +52,25 @@ class Store:
         ).fetchone()
         return json.loads(row[0]) if row else []
 
+    def save_rows(self, module, records):
+        """在当前写事务内保存另一模块的记录（如日志审阅时回写交接单）；
+        若不在事务中则独立提交。当前模块的记录由 edit 上下文统一写回，无需调用。"""
+        active = self.active.get()
+        if active is not None:
+            db, current, _ = active
+            if current == module:
+                return
+            db.execute(
+                "UPDATE modules SET records=? WHERE name=?",
+                (json.dumps(records, ensure_ascii=False), module),
+            )
+            return
+        with closing(self.connect()) as db, db:
+            db.execute(
+                "UPDATE modules SET records=? WHERE name=?",
+                (json.dumps(records, ensure_ascii=False), module),
+            )
+
     def module_names(self):
         return sorted(SEED_ROWS)
 

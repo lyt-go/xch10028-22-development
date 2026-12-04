@@ -38,10 +38,17 @@ class ArtifactRegisterService(BaseModuleService):
                                 if str(r.get("保存空间", "")) == rest.get("修复对象", "")])
         photos = [r for r in store.rows("photography_log")
                   if str(r.get("拍摄对象", "")) == art_code]
+        # 层位订正交接单：遗物与发掘日志共用；按出土地点限定同一件实物，邻方同号不算
+        corrections = [c for c in store.rows("stratum_correction")
+                       if str(c.get("遗物编号", "")) == art_code
+                       and str(c.get("出土地点", "")) == str(entry.get("出土地点", ""))]
         return {
             "ok": True, "artifact": entry,
             "restorations": [{"id": r["id"], "method": r.get("修复方法"), "status": r.get("status")} for r in restorations],
             "ceramic_analyses": [{"id": c["id"], "type": c.get("器型类型"), "period": c.get("分期断代")} for c in ceramics],
             "environment_records": len(env_records),
             "photos": len(photos),
+            "corrections": [{"交接单号": c.get("交接单号"), "原层位": c.get("原层位"),
+                             "新层位": c.get("新层位"), "关联日志号": c.get("关联日志号"),
+                             "status": c.get("status")} for c in corrections],
         }

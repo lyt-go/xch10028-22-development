@@ -87,3 +87,9 @@ export function fetchRestorationProgress() {
     '/api/restoration-progress',
   )
 }
+
+export function fetchJournalHandover(journalId: number) {
+  return fetchJson<{ ok: boolean; handover: any; 日志号?: string; 现场见证?: any; 物证生效?: any; 待核证据?: any[]; 现账?: Record<string, any> }>(
+    `/api/journal-handover/${journalId}`,
+  )
+}

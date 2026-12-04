@@ -15,6 +15,7 @@ from app.services.restoration_record import RestorationRecordService
 from app.services.conservation_env import ConservationEnvService
 from app.services.ceramic_typology import CeramicTypologyService
 from app.services.daily_journal import DailyJournalService
+from app.services.stratum_correction import StratumCorrectionService
 from app.services.survey_mapping import SurveyMappingService
 from app.services.field_report import FieldReportService
 from app.services.academic_paper import AcademicPaperService
@@ -35,6 +36,7 @@ SERVICES: dict[str, BaseModuleService] = {
     "conservation_env": ConservationEnvService(),
     "ceramic_typology": CeramicTypologyService(),
     "daily_journal": DailyJournalService(),
+    "stratum_correction": StratumCorrectionService(),
     "survey_mapping": SurveyMappingService(),
     "field_report": FieldReportService(),
     "academic_paper": AcademicPaperService(),

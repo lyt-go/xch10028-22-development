@@ -160,6 +160,18 @@ def journal_report_export(trench_code: str = "") -> dict[str, Any]:
     return svc.journal_report_export(trench_code)
 
 
+@app.get("/api/journal-handover/{journal_id}")
+def journal_handover(journal_id: int) -> dict[str, Any]:
+    """重新打开发掘日志时的层位订正交班视图。"""
+    svc = service_for("daily_journal")
+    if svc is None:
+        raise HTTPException(status_code=500, detail="日志服务未注册")
+    result = svc.journal_handover(journal_id)
+    if not result.get("ok"):
+        raise HTTPException(status_code=404, detail=result.get("message", "查询失败"))
+    return result
+
+
 @app.get("/api/report-aggregation/{report_id}")
 def report_aggregation(report_id: int) -> dict[str, Any]:
     svc = service_for("field_report")
